@@ -1,0 +1,14 @@
+.idea
+.vs
+.agent
+/bin
+/obj
+/Assembly-CSharp/.vs/
+/Assembly-CSharp/obj/
+/Assembly-CSharp/Assembly-CSharp.csproj
+/DebugImpl/
+/ForDebug/
+/MystiaReverse/
+/ResourceExample/
+/LogGenerator/bin/
+/LogGenerator/obj/
