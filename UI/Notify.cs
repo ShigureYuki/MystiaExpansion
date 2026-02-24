@@ -1,7 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using Common.UI;
+using System.Reflection;
+using HarmonyLib;
 using SgrYuki;
 
 namespace MystiaExpansion;
@@ -9,19 +7,18 @@ namespace MystiaExpansion;
 [AutoLog]
 public static partial class Notify
 {
-    public static ReceivedObjectDisplayerController Instance => DEYU.Singletons.MonoSingleton<ReceivedObjectDisplayerController>.Instance;
+    static MethodInfo NotifyOverlayShowMethod;
 
-    [OnMainThread]
-    public static void Show(string text)
+    public static void InitShowMethod()
     {
-        try
+        NotifyOverlayShowMethod = Plugin.SgrMystiaInfo?.Instance?.GetType().Assembly?.GetType("SgrYuki.NotifyOverlay")?.GetMethod("Show", BindingFlags.Public | BindingFlags.Static, [typeof(string), typeof(float)]);
+        if (NotifyOverlayShowMethod != null)
         {
-            Log.InfoCaller(text);
-            ReceivedObjectDisplayerController.Instance?.NotifyTextMessage(text);
+            Log.Info("Successfully found SgrYuki.NotifyOverlay.Show method, using it for notifications");
         }
-        catch
+        else
         {
-            Log.WarningCaller($"notify {text} failed");
+            Log.Warning("Failed to find SgrYuki.NotifyOverlay.Show method, falling back to internal NotifyOverlay.Show");
         }
     }
 
@@ -29,16 +26,18 @@ public static partial class Notify
     public static void ShowExtern(string text)
     {
         Log.InfoCaller(text);
-        NotifyOverlay.Show(text);
-    }
-
-    public static void ShowOnMainThread(string text)
-    {
-        PluginManager.Instance.RunOnMainThread(() => Show(text));
+        if (NotifyOverlayShowMethod != null)
+        {
+            NotifyOverlayShowMethod.Invoke(null, [text, 8f]);
+        }
+        else
+        {
+            NotifyOverlay.Show(text);
+        }
     }
 
     public static void ShowExternOnMainThread(string text)
     {
-        PluginManager.Instance.RunOnMainThread(() => ShowExtern(text));
+        CommandScheduler.EnqueueWithNoCondition(() => ShowExtern(text));
     }
 }

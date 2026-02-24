@@ -264,21 +264,21 @@ public static partial class MetricsReporter
 
                     if (string.IsNullOrEmpty(latestVer))
                     {
-                        Notify.ShowOnMainThread(TextId.ModVersionUnavailable.Get(currentVer));
+                        Notify.ShowExternOnMainThread(TextId.ModVersionUnavailable.Get(currentVer, MyPluginInfo.PLUGIN_NAME));
                     }
                     else if (currentVer.Equals(latestVer, StringComparison.Ordinal))
                     {
-                        Notify.ShowOnMainThread(TextId.ModVersionLatest.Get(currentVer));
+                        Notify.ShowExternOnMainThread(TextId.ModVersionLatest.Get(currentVer, MyPluginInfo.PLUGIN_NAME));
                     }
                     else
                     {
-                        Notify.ShowOnMainThread(TextId.ModVersionOutdated.Get(currentVer, latestVer));
+                        Notify.ShowExternOnMainThread(TextId.ModVersionOutdated.Get(currentVer, latestVer, MyPluginInfo.PLUGIN_NAME));
                     }
 
-                    if (!PluginManager.DEBUG)
-                    {
-                        _ = ReportEvent("Client", "Run-Sgr", currentVer);
-                    }
+                    // if (!PluginManager.DEBUG)
+                    // {
+                    //     _ = ReportEvent("Client", "Run-Sgr", currentVer);
+                    // }
                 }
                 catch (Exception ex)
                 {

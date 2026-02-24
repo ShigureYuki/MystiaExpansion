@@ -450,29 +450,29 @@ public static class L10n
 
         [TextId.ModVersionUnavailable] = new()
         {
-            [Language.English] = "Your Mod version is {0}, unable to fetch latest version information",
-            [Language.ChineseSimplified] = "您的 Mod 版本为 {0}，无法获取最新版本信息",
-            [Language.ChineseTraditional] = "您的 Mod 版本為 {0}，無法獲取最新版本信息",
-            [Language.Japanese] = "Mod バージョンは {0} です。最新バージョン情報を取得できません",
-            [Language.Korean] = "Mod 버전 {0}. 최신 버전 정보를 가져올 수 없습니다",
+            [Language.English] = "[{1}] Your Mod version is {0}, unable to fetch latest version information",
+            [Language.ChineseSimplified] = "[{1}] Mod 版本: {0}，无法获取最新版本信息",
+            [Language.ChineseTraditional] = "[{1}] Mod 版本: {0}，無法獲取最新版本信息",
+            [Language.Japanese] = "[{1}] Mod バージョンは {0} です。最新バージョン情報を取得できません",
+            [Language.Korean] = "[{1}] Mod 버전 {0}. 최신 버전 정보를 가져올 수 없습니다",
         },
 
         [TextId.ModVersionLatest] = new()
         {
-            [Language.English] = "Your Mod version is {0}, you are using the latest version",
-            [Language.ChineseSimplified] = "您的 Mod 版本为 {0}，您正在使用最新版",
-            [Language.ChineseTraditional] = "您的 Mod 版本為 {0}，您正在使用最新版",
-            [Language.Japanese] = "Mod バージョンは {0} です。最新バージョンを使用しています",
-            [Language.Korean] = "Mod 버전 {0}. 최신 버전을 사용 중입니다",
+            [Language.English] = "[{1}] Your Mod version is {0}, you are using the latest version",
+            [Language.ChineseSimplified] = "[{1}] Mod 版本: {0}，您正在使用最新版",
+            [Language.ChineseTraditional] = "[{1}] Mod 版本: {0}，您正在使用最新版",
+            [Language.Japanese] = "[{1}] Mod バージョンは {0} です。最新バージョンを使用しています",
+            [Language.Korean] = "[{1}] Mod 버전 {0}. 최신 버전을 사용 중입니다",
         },
 
         [TextId.ModVersionOutdated] = new()
         {
-            [Language.English] = "Your Mod version is {0}, latest version is {1}, recommend updating to the latest version!",
-            [Language.ChineseSimplified] = "您的 Mod 版本为 {0}，最新版为 {1}，建议更新到最新版！",
-            [Language.ChineseTraditional] = "您的 Mod 版本為 {0}，最新版為 {1}，建議更新到最新版！",
-            [Language.Japanese] = "Mod バージョンは {0} です。最新バージョンは {1} です。最新バージョンに更新することをお勧めします！",
-            [Language.Korean] = "Mod 버전 {0}. 최신 버전은 {1}입니다. 최신 버전으로 업데이트를 권장합니다!",
+            [Language.English] = "[{2}] Your Mod version is {0}, latest version is {1}, recommend updating to the latest version!",
+            [Language.ChineseSimplified] = "[{2}] Mod 版本: {0}，最新版为 {1}，建议更新到最新版！",
+            [Language.ChineseTraditional] = "[{2}] Mod 版本: {0}，最新版為 {1}，建議更新到最新版！",
+            [Language.Japanese] = "[{2}] Mod バージョンは {0} です。最新バージョンは {1} です。最新バージョンに更新することをお勧めします！",
+            [Language.Korean] = "[{2}] Mod 버전 {0}. 최신 버전은 {1}입니다. 최신 버전으로 업데이트를 권장합니다!",
         },
 
         [TextId.SignatureVerificationDisabled] = new()

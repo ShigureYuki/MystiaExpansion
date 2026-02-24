@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Reflection;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Unity.IL2CPP;
@@ -6,14 +7,15 @@ using HarmonyLib;
 using Il2CppInterop.Runtime.Injection;
 using SgrYuki;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 namespace MystiaExpansion;
 
 [BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
+[BepInDependency("SgrMystia", BepInDependency.DependencyFlags.SoftDependency)]
 public class Plugin : BasePlugin
 {
     public static Plugin Instance;
+    public static PluginInfo SgrMystiaInfo;
     public Action<Scene, LoadSceneMode> LoadAction;
 
     public static ConfigEntry<bool> ConfigDebug;
@@ -94,7 +96,7 @@ public class Plugin : BasePlugin
         {
             var harmony = new Harmony(MyPluginInfo.PLUGIN_GUID);
 
-            var originalHandle = AccessTools.Method(typeof(CanvasScaler), "Handle");
+            var originalHandle = AccessTools.Method(typeof(UnityEngine.UI.CanvasScaler), "Handle");
             var postHandle = AccessTools.Method(typeof(BootstrapPatch), "Handle");
             harmony.Patch(originalHandle, postfix: new HarmonyMethod(postHandle));
 
@@ -112,13 +114,70 @@ public class Plugin : BasePlugin
             Log.LogFatal($"FAILED to Apply Hooks! {ex.Message}");
             PatchedException = ex;
         }
+        IL2CPPChainloader.Instance.Plugins.TryGetValue("SgrMystia", out SgrMystiaInfo);
+        Notify.InitShowMethod();
     }
 
     public static void OnEnterMainScene()
     {
         MetricsReporter.OnEnterMainScene();
-    }
 
+        if (SgrMystiaInfo == null)
+        {
+            Instance.Log.LogWarning("SgrMystia plugin not found, skipping integration!");
+            return;
+        }
+
+        object instance = SgrMystiaInfo.Instance;
+        if (instance == null)
+        {
+            Instance.Log.LogWarning("SgrMystia plugin instance is null!");
+            return;
+        }
+        var type = instance.GetType();
+        MethodInfo initializeMethod = type.GetProperty("IsDLCInitialized", BindingFlags.Public | BindingFlags.Instance)?.GetGetMethod();
+        if (initializeMethod?.Invoke(instance, null) is null)
+        {
+            Instance.Log.LogWarning("SgrMystia plugin IsDLCInitialized is null!");
+            return;
+        }
+        CommandScheduler.Enqueue(() => initializeMethod.Invoke(instance, null) is true,
+        execute: () =>
+        {
+            Instance.Log.LogMessage("SgrMystia DLC Initialized, starting integration...");
+            var addRecipeMethod = type.GetMethod("AddDLCRecipe", BindingFlags.Public | BindingFlags.Instance);
+            foreach (var id in ResourceExManager.LoadedRecipeIds)
+            {
+                addRecipeMethod?.Invoke(instance, [id]);
+                Instance.Log.LogInfo($"Added recipe {id} to SgrMystia.DLCManager");
+            }
+            // foreach (var id in ResourceExManager.LoadedIngredientIds)
+            // {
+            //     type.GetMethod("AddDLCIngredient", BindingFlags.Public | BindingFlags.Instance)?.Invoke(instance, new object[] { id });
+            //     Instance.Log.LogInfo($"Added ingredient {id} to SgrMystia.DLCManager");
+            // }
+            var addFoodMethod = type.GetMethod("AddDLCFoods", BindingFlags.Public | BindingFlags.Instance);
+            foreach (var id in ResourceExManager.LoadedFoodIds)
+            {
+                addFoodMethod?.Invoke(instance, [id]);
+                Instance.Log.LogInfo($"Added food {id} to SgrMystia.DLCManager");
+            }
+
+            var addBeverageMethod = type.GetMethod("AddDLCBeverages", BindingFlags.Public | BindingFlags.Instance);
+            foreach (var id in ResourceExManager.LoadedBeverageIds)
+            {
+                addBeverageMethod?.Invoke(instance, [id]);
+                Instance.Log.LogInfo($"Added beverage {id} to SgrMystia.DLCManager");
+            }
+
+            var addSpecialGuestMethod = type.GetMethod("AddDLCSpecialGuests", BindingFlags.Public | BindingFlags.Instance);
+            foreach (var id in ResourceExManager.LoadedSpecialGuestIds)
+            {
+                addSpecialGuestMethod?.Invoke(instance, [id]);
+                Instance.Log.LogInfo($"Added special guest {id} to SgrMystia.DLCManager");
+            }
+        });
+    }
     class BootstrapPatch
     {
         [HarmonyPostfix]
