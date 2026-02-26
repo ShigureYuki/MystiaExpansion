@@ -21,6 +21,7 @@ public class CharacterConfig
     public CharacterSpriteSetCompactConfig characterSpriteSetCompact { get; set; }
     public KizunaEventConfig kizuna { get; set; }
     public SpawnMarkerConfig spawnMarker { get; set; }
+    public SpellCardConfig spellCard { get; set; }
     public string PackageRoot { get; set; }
 }
 
@@ -82,6 +83,34 @@ public class GuestConfig
     public List<WeightedTagConfig> likeFoodTag { get; set; }
     public List<WeightedTagConfig> likeBevTag { get; set; }
     public List<SpawnConfig> spawn { get; set; }
+}
+
+public class SpellCardConfig
+{
+    public SpellEx.Type spellCardType { get; set; }
+
+    public SpellConfig positiveSpell { get; set; }
+    public BuffConfig positiveBuff { get; set; }
+
+    public SpellConfig negativeSpell { get; set; }
+    public BuffConfig negativeBuff { get; set; }
+}
+
+public class SpellConfig
+{
+    public string name { get; set; }
+    public string description { get; set; }
+    public string spritePath { get; set; }
+    public List<int> overrideSpells { get; set; }  // special guest ids
+}
+
+public class BuffConfig
+{
+    public int id { get; set; } // should be greater or equal to 10000
+    public string name { get; set; }
+    public string description { get; set; }  // 可以使用 $a 来替换剩余次数或者剩余时间
+    public string spritePath { get; set; }
+    public NightScene.EventUtility.EventManager.BuffType spriteFallback { get; set; } = NightScene.EventUtility.EventManager.BuffType.Null;
 }
 
 public class SpawnConfig
@@ -294,7 +323,7 @@ public class ScheduledEventConfig
 
 public class EventDataConfig
 {
-    public Event.EventType eventType { get; set; }
+    public SchedulerNode.Event.EventType eventType { get; set; }
     public string dialogPackageName { get; set; } // -> SchedulerNode.Event.runtimeDialogPackage: DialogPackage
 }
 

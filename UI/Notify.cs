@@ -1,5 +1,4 @@
 using System.Reflection;
-using HarmonyLib;
 using SgrYuki;
 
 namespace MystiaExpansion;
@@ -21,6 +20,9 @@ public static partial class Notify
             Log.Warning("Failed to find SgrYuki.NotifyOverlay.Show method, falling back to internal NotifyOverlay.Show");
         }
     }
+
+    [OnMainThread]
+    public static void Show(string text) => ShowExtern(text);
 
     [OnMainThread]
     public static void ShowExtern(string text)

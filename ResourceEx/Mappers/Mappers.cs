@@ -16,9 +16,8 @@ using static GameData.Profile.SchedulerNode;
 using static GameData.Profile.SchedulerNode.Trigger;
 using static GameData.Profile.SchedulerNodeCollection.MissionNode;
 using static GameData.Profile.SchedulerNodeCollection.MissionNode.Reward;
-
-using MystiaExpansion.Models;
 using SgrYuki.Utils;
+using MystiaExpansion.Models;
 
 namespace MystiaExpansion.Mappers;
 

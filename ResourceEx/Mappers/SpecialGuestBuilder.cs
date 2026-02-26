@@ -3,7 +3,6 @@ using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using UnityEngine;
 using GameData.Core.Collections.NightSceneUtility;
 using GameData.Profile;
-
 using MystiaExpansion.Models;
 
 namespace MystiaExpansion.Mappers;
