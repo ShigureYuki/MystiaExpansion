@@ -19,7 +19,7 @@ public static class ExtendedBuffExtension
 }
 
 [AutoLog]
-public partial class ExtendedBuff
+public partial class ExtendedBuff(ExtendedBuff.Type type)
 {
     public enum Type
     {
@@ -29,7 +29,7 @@ public partial class ExtendedBuff
         Koakuma_Negative,
         ExtendedBuffEnd = 9999
     }
-    public virtual Type BuffType { get; private set; }
+    public virtual Type BuffType { get; protected set; } = type;
     public string BuffName;
     public string BuffDescription;  // 可以使用 $a 来替换剩余次数或者剩余时间
     public string BuffSpritePackageRootPath;
@@ -59,7 +59,7 @@ public partial class ExtendedCustomBuff : ExtendedBuff
     public int BuffId;
     public override Type BuffType => (Type)BuffId;
 
-    private ExtendedCustomBuff() { }
+    private ExtendedCustomBuff() : base(Type.Null) { }
 
     public static ExtendedCustomBuff FromConfig(Models.BuffConfig buffConfig, string packageRootPath)
     {
@@ -84,4 +84,3 @@ public partial class ExtendedCustomBuff : ExtendedBuff
 
     private static bool ValidateId(int id) => id > (int)Type.ExtendedBuffEnd;
 }
-

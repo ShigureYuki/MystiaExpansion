@@ -54,8 +54,6 @@ public class Spell_Daiyousei : SpellBase, ISpellEx
         // Spell_Daiyousei_Info.GuestId = 9000;
         // Spell_Daiyousei_Info.PositiveSpellLang = new("Sgr符「爆肝mod」", "Sgr太好了，会送你十四夜喝");
         // Spell_Daiyousei_Info.NegativeSpellLang = new("mETA符「偷懒」", "mETAm1KU太坏了，偷偷的把你的酒水偷走！");
-        // Spell_Daiyousei_Info.PositiveBuffDescription = new("Sgr符「爆肝mod」", "Sgr太好了，会送你十四夜喝", EventManager.BuffType.Murasa_Positive.RefBuffLang().Visual);
-        // Spell_Daiyousei_Info.PositiveBuffType = ExtendedBuff.Type.Daiyousei;
         Provider = Spell_Daiyousei_Provider.RegisterStatic(charConfig);
     }
     public static void UnRegister() => Provider?.UnRegisterAssetHandle();

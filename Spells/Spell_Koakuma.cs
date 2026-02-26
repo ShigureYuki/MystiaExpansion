@@ -66,8 +66,26 @@ public class Spell_Koakuma : SpellBase, ISpellEx
         // Spell_Koakuma_Info.PositiveBuffType = ExtendedBuff.Type.Koakuma_Positive;
         // Spell_Koakuma_Info.NegativeBuffType = ExtendedBuff.Type.Koakuma_Negative;
 
+        var posBuff = new ExtendedBuff(ExtendedBuff.Type.Koakuma_Positive)
+        {
+            BuffDescription = "小恶魔从图书馆搬来一本百科全书，接下来 $a 次稀客点单会告诉你具体tag",
+            BuffName = "灵符「遗失典籍的回响」",
+            BuffSpritePackageRootPath = charConfig.PackageRoot,
+            BuffSpriteFallback = EventManager.BuffType.PhilosopherStone
+        };
+
+        var negBuff = new ExtendedBuff(ExtendedBuff.Type.Koakuma_Negative)
+        {
+            BuffDescription = "$a 秒内料理面板里的食材顺序被打乱，酒水柜里的酒水顺序被打乱，过滤功能不可用，交互的厨具变成随机厨具",
+            BuffName = "幻符「献给巴瓦鲁的镇魂曲」",
+            BuffSpritePackageRootPath = charConfig.PackageRoot,
+            BuffSpriteFallback = EventManager.BuffType.Skill_Youmu_Punishment
+        };
+
         Provider = Spell_Koakuma_Provider.RegisterStatic(charConfig);
-        charConfig.RegisterBuff();
+
+        posBuff.Register();
+        negBuff.Register();
     }
     public static void UnRegister() => Provider?.UnRegisterAssetHandle();
     public static bool Registered => Provider.Registered;
