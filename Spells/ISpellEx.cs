@@ -28,7 +28,8 @@ public static partial class SpellEx
     {
         Custom,
         Daiyousei,
-        Koakuma
+        Koakuma,
+        Custom_Reward
     }
     extension(Type type)
     {
@@ -44,6 +45,9 @@ public static partial class SpellEx
                     break;
                 case Type.Koakuma:
                     Spell_Koakuma.Register(charConfig);
+                    break;
+                case Type.Custom_Reward:
+                    Spell_Custom_Reward.Register(charConfig);
                     break;
                 default:
                     break;
@@ -62,6 +66,9 @@ public static partial class SpellEx
                     break;
                 case Type.Koakuma:
                     Spell_Koakuma.UnRegister();
+                    break;
+                case Type.Custom_Reward:
+                    Spell_Custom_Reward.UnRegister();
                     break;
                 default:
                     break;

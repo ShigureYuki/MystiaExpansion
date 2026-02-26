@@ -85,6 +85,10 @@ public class Plugin : BasePlugin
         try
         {
             ClassInjector.RegisterTypeInIl2Cpp<PluginManager>();
+            ClassInjector.RegisterTypeInIl2Cpp<Spell_Custom>();
+            ClassInjector.RegisterTypeInIl2Cpp<Spell_Custom_Reward>();
+            ClassInjector.RegisterTypeInIl2Cpp<Spell_Daiyousei>();
+            ClassInjector.RegisterTypeInIl2Cpp<Spell_Koakuma>();
             Log.LogInfo("Registered C# Types in Il2Cpp");
         }
         catch (Exception ex)

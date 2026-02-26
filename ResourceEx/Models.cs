@@ -102,6 +102,7 @@ public class SpellConfig
     public string description { get; set; }
     public string spritePath { get; set; }
     public List<int> overrideSpells { get; set; }  // special guest ids
+    public List<MissionRewardConfig> rewards { get; set; }
 }
 
 public class BuffConfig
