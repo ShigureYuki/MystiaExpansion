@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <SgrRoot Condition="'$(SgrRoot)'==''">../../../SgrMystia</SgrRoot>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <Import Project="$(SgrRoot)/src/SgrMystia.Network/Network.props" />
+  <PropertyGroup><Nullable>disable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(SgrRoot)/src/SgrMystia.Network/SgrMystia.Network.csproj" />
+    <Compile Include="../../ResourceEx/Models.cs;../../ResourceEx/Models/*.cs;../../ResourceEx/AssetManagement/ResourcePackage.cs;../../ResourceEx/AssetManagement/IdRangeValidator.cs;../../ResourceEx/AssetManagement/ResourcePackageLoader.cs" />
+    <Compile Include="$(SgrRoot)/src/SgrMystia.Mod/Players/ResourceCompression.cs;$(SgrRoot)/src/SgrMystia.Mod/Players/DlcStandardTable.cs" />
+  </ItemGroup>
+</Project>

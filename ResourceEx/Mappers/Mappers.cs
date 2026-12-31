@@ -132,7 +132,12 @@ public static partial class Mappers
         var missionNode = ScriptableObject.CreateInstance<MissionNode>();
         missionNode.name = config.label;
         missionNode.label = config.label;
-        missionNode.missionFailedAction = MissionFailedAction.None;
+        missionNode.missionFailedAction = config.missionFailedAction;
+        missionNode.isTimedMission = config.isTimedMission;
+        if (config.missionTimeLimit != null)
+            missionNode.missionTimeLimit = config.missionTimeLimit.ToTrigger(config.debugLabel);
+        if (config.missionFailedEvent != null)
+            missionNode.missionFailedEvent = config.missionFailedEvent.ToEventData(config.debugLabel);
         missionNode.missionType = config.missionType;
 
         missionNode.rewards = config.rewards?.Select(ToReward).ToArray() ?? new Il2CppReferenceArray<Reward>(0);
@@ -159,6 +164,9 @@ public static partial class Mappers
 
         switch (config.rewardType)
         {
+            case RewardType.GetFund:
+                reward.id = config.id;
+                break;
             case RewardType.UpgradeKizunaLevel:
                 reward.rewardId = config.rewardId;
                 break;
@@ -180,6 +188,18 @@ public static partial class Mappers
 
         switch (config.conditionType)
         {
+            case FinishCondition.ConditionType.SubmitByTag:
+            case FinishCondition.ConditionType.SubmitByTags:
+            case FinishCondition.ConditionType.SubmitByAnyOneTag:
+            case FinishCondition.ConditionType.SubmitByIngredients:
+                condition.tag = config.tag;
+                condition.tags = config.tags ?? new int[0];
+                condition.amount = config.amount ?? 0;
+                condition.sellableType = config.sellableType ?? SellableType.Food;
+                break;
+            case FinishCondition.ConditionType.TalkWithCharacter:
+            case FinishCondition.ConditionType.ReachTargetCharacterKisunaLevel:
+            case FinishCondition.ConditionType.BillRepayment:
             case FinishCondition.ConditionType.ServeInWork:
                 condition.amount = config.amount.HasValue ? config.amount.Value : 0;
                 condition.sellableType = config.sellableType.HasValue ? config.sellableType.Value : SellableType.Food;
@@ -241,6 +261,11 @@ public static partial class Mappers
 
         switch (config.triggerType)
         {
+            case TriggerType.OnWorkEnd:
+                if (config.time is { } date)
+                    trigger.time = new SchedulerNode.Day { dayType = date.dayType, dayCalcType = date.dayCalcType, day = date.day };
+                break;
+            case TriggerType.OnTalkWithCharacter:
             case TriggerType.KizunaCheckPoint:
                 trigger.triggerId = config.triggerId;
                 break;

@@ -9,13 +9,19 @@ public static class ExtendedBuffExtension
     {
         public EventManager.BuffType GameBuffType() => (EventManager.BuffType)t;
     }
-    public static ExtendedCustomBuff ToExtendedBuff(this Models.BuffConfig buffConfig, string packageRootPath) => ExtendedCustomBuff.FromConfig(buffConfig, packageRootPath);
-
-    public static void RegisterBuff(this Models.CharacterConfig charConfig)
+    public static ExtendedBuff ToExtendedBuff(this Models.BuffConfig config, string packageRootPath)
     {
-        charConfig.spellCard.positiveBuff?.ToExtendedBuff(charConfig.PackageRoot)?.Register();
-        charConfig.spellCard.negativeBuff?.ToExtendedBuff(charConfig.PackageRoot)?.Register();
+        if (!System.Enum.TryParse<ExtendedBuff.Type>(config.type, out var type) ||
+            !System.Enum.IsDefined(type) || type <= ExtendedBuff.Type.Null || type >= ExtendedBuff.Type.ExtendedBuffEnd)
+            return ExtendedCustomBuff.FromConfig(config, packageRootPath);
+        return new ExtendedBuff(type)
+        {
+            BuffName = config.name, BuffDescription = config.description,
+            BuffSpritePath = config.spritePath, BuffSpritePackageRootPath = packageRootPath,
+            BuffSpriteFallback = config.spriteFallback
+        };
     }
+
 }
 
 [AutoLog]
@@ -38,9 +44,11 @@ public partial class ExtendedBuff(ExtendedBuff.Type type)
 
     public void Register()
     {
-        if (BuffType > Type.Null && BuffType <= Type.ExtendedBuffEnd)
+        if (BuffType > Type.Null && (BuffType < Type.ExtendedBuffEnd || this is ExtendedCustomBuff))
         {
-            var buffSprite = ResourceExManager.GetSprite(BuffSpritePath, BuffSpritePackageRootPath, useCache: false) ?? BuffSpriteFallback.RefBuffLang().Visual;
+            var buffSprite = string.IsNullOrWhiteSpace(BuffSpritePath) ? null :
+                ResourceExManager.GetSprite(BuffSpritePath, BuffSpritePackageRootPath, useCache: false);
+            buffSprite ??= BuffSpriteFallback.RefBuffLang().Visual;
             GameData.CoreLanguage.ObjectLanguageBase buffDescription = new(BuffName, BuffDescription, buffSprite);
             DataBaseLanguage.BuffDescription[BuffType.GameBuffType()] = buffDescription;
             Log.Info($"Registered {BuffType}");

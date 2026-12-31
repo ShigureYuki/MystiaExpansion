@@ -21,14 +21,12 @@ public partial class UniversalGameManagerPatch
             return true;
         }
 
-        if (dialogPackage.dialogContext == null)
+        if (!Dialog.EnsureContext(dialogPackage))
         {
-            if (Dialog.ExampleDialog == null)
-            {
-                Dialog.DumpExampleDialog();
-            }
-            dialogPackage.dialogContext = Dialog.ExampleDialog.dialogContext;
-            Log.Info($"Replaced dialogPackage.dialogContext with ExampleDialog.dialogContext");
+            // 交给原生空对话路径异步收尾，否则营业结束的剧情会永远等不到回调。
+            Log.Error($"No language reference available for dialog {dialogPackage.name}");
+            dialogPackage = null;
+            return true;
         }
         if (ResourceExManager.ExistsDialogPackage(dialogPackage.name) && overrideReplaceTextCallback == null)
         {

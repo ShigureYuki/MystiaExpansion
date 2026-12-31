@@ -3,7 +3,6 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
 using BepInEx;
-using LibCpp2IL;
 using MystiaExpansion;
 
 namespace SgrYuki;
@@ -271,7 +270,7 @@ public static partial class CommandScheduler
             throw new ArgumentOutOfRangeException(nameof(intervalSeconds));
         if (execute == null)
             throw new ArgumentNullException(nameof(execute));
-        if (_intervalTasks.GetOrDefault(commandId, false))
+        if (_intervalTasks.GetValueOrDefault(commandId, false))
             return;
 
         executeWhen ??= () => true;
@@ -337,7 +336,7 @@ public static partial class CommandScheduler
             // ===== 周期任务取消 =====
             if (cmd.Repeat &&
                 cmd.CommandId != null &&
-                !_intervalTasks.GetOrDefault(cmd.CommandId, false))
+                !_intervalTasks.GetValueOrDefault(cmd.CommandId, false))
             {
                 continue;
             }

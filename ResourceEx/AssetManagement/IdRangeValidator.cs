@@ -34,6 +34,18 @@ Jy+lsZlCch9Y3GgGbLQ4Mdq3h0FuhkfHUuHsmHcibeNfV+AKatZsHoybG4meFG73
 sQIDAQAB
 -----END PUBLIC KEY-----";
 
+    // MetaMystia 37a7d28, src/MetaMystia.Mod/ResourceEx/AssetManagement/public.pem.
+    // This issuer is scoped to the official example package and its published allocation.
+    private const string ExampleIssuerPem = @"-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqMQHiAlzJfhQtdB94TyI
+E/rVVv8lfNHwAxKEv5G3KQjP4jI5VKHqqlw3HIbM4Bznct+xOsAZf+jrpY07W3mA
+eyesQ3rbGtqx4I7KQHrYherUetRTRxFV5Wb5q86uO6I3gtPIcRqOSyskqVhpZ7AC
+bgonUdPA9YLnAb9k8LNGoeEADXN6N0kkWXegf35W4ZKKakGIks1ad03lZ8/QxhP1
+AjLir+86O60mj2wTR6VEP51PwvGDJSvoGgDBm3TYcZuot2ZNSz5Eattq4NlFAP18
+vU9L40AcBJOgsaNqIOlqgoeRwetrSzvRQ4JyaxlWce/k7VfaxsplNyKlHCfQoyaP
+cQIDAQAB
+-----END PUBLIC KEY-----";
+
     private static RSA _publicKey;
 
     /// <summary>
@@ -86,7 +98,12 @@ sQIDAQAB
         {
             var message = Encoding.UTF8.GetBytes($"{label}:{start}-{end}");
             var signature = Convert.FromBase64String(signatureBase64);
-            return GetPublicKey().VerifyData(message, signature, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+            if (GetPublicKey().VerifyData(message, signature, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1))
+                return true;
+            if (label != "ResourceExample" || start != 9000 || end != 12999) return false;
+            using var exampleIssuer = RSA.Create();
+            exampleIssuer.ImportFromPem(ExampleIssuerPem);
+            return exampleIssuer.VerifyData(message, signature, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
         }
         catch (Exception ex)
         {
@@ -234,6 +251,16 @@ sQIDAQAB
                 ids.Add(("Recipe", r.id));
         }
 
+        foreach (var item in config.items ?? []) ids.Add(("Item", item.id));
+        foreach (var spell in config.spells ?? []) ids.Add(("Spell", spell.id));
+        foreach (var cloth in config.clothes ?? []) ids.Add(("Cloth", cloth.id));
+        foreach (var buff in config.buffs ?? [])
+            if (buff.id != 0) ids.Add(("Buff", buff.id));
+        foreach (var character in config.characters ?? [])
+        {
+            if (character.spellCard?.positiveBuff is { id: not 0 } positive) ids.Add(("Buff", positive.id));
+            if (character.spellCard?.negativeBuff is { id: not 0 } negative) ids.Add(("Buff", negative.id));
+        }
         return ids;
     }
 }

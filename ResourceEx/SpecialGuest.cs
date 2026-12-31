@@ -94,7 +94,7 @@ public static partial class ResourceExManager
 
             if (identity == SpeakerIdentity.Identity.Special)
             {
-                DataBaseLanguage.SpecialGuest.ForceAddOrUpdateValueTuple(charConfig.id, val);
+                DataBaseLanguage.SpecialGuest.SetBoxedValue(charConfig.id, val);
                 Log.Info($"Registered Special character: {charConfig.name} ({charConfig.id})");
             }
             else if (identity == SpeakerIdentity.Identity.Normal)

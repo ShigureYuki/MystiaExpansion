@@ -40,5 +40,7 @@ public static partial class ResourceExManager
         }
     }
 
+    internal static bool IsPackMission(string label) => MissionNodeConfigs.Any(config => config.label == label);
+
     public static List<string> GetAllMissionNodeLabels() => MissionNodeConfigs.Select(config => config.label).ToList();
 }

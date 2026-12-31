@@ -49,7 +49,7 @@ public partial class Spell_Custom : SpellBase, ISpellEx
         return result;
     }
 
-    public List<SpellBase> OnLeaveBuffOverride;
+    public List<SpellBase> OnLeaveBuffOverride = [];
     public List<SpellBase> OnNegativeBuffOverride;
     public List<SpellBase> OnPositiveBuffOverride;
 
@@ -62,9 +62,13 @@ public partial class Spell_Custom : SpellBase, ISpellEx
         var instance = provider.SpellAsset.Asset as Spell_Custom;
         instance.SpellOwner = characterConfig.name;
         instance.Provider = provider;
-        instance.OnNegativeBuffOverride = characterConfig.spellCard.negativeSpell.overrideSpells.Select(id => id.GetSpellBase()).ToList();
-        instance.OnPositiveBuffOverride = characterConfig.spellCard.positiveSpell.overrideSpells.Select(id => id.GetSpellBase()).ToList();
+        instance.OnNegativeBuffOverride = Resolve(characterConfig.spellCard.negativeSpell);
+        instance.OnPositiveBuffOverride = Resolve(characterConfig.spellCard.positiveSpell);
         Instances.Add(instance);
+
+        List<SpellBase> Resolve(Models.SpellConfig spell) => (spell?.OverrideIds() ?? [])
+            .Where(id => id >= 0 && id != characterConfig.id)
+            .Select(id => id.GetSpellBase()).Where(value => value != null).ToList();
     }
 
     public static void UnRegister()

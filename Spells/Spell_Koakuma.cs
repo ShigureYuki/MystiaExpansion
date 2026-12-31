@@ -84,8 +84,11 @@ public class Spell_Koakuma : SpellBase, ISpellEx
 
         Provider = Spell_Koakuma_Provider.RegisterStatic(charConfig);
 
-        posBuff.Register();
-        negBuff.Register();
+        if (ResourceExManager.GetBuffConfig(charConfig.spellCard?.positiveBuffKey ?? "Koakuma_Positive") == null)
+            posBuff.Register();
+        if (ResourceExManager.GetBuffConfig(charConfig.spellCard?.negativeBuffKey ?? "Koakuma_Negative") == null)
+            negBuff.Register();
+        // Buffs are now registered globally in ResourceExManager.RegisterAllBuffs()
     }
     public static void UnRegister() => Provider?.UnRegisterAssetHandle();
     public static bool Registered => Provider.Registered;

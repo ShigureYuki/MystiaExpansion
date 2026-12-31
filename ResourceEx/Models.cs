@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using GameData.Profile;
+using GameData.Profile.SchedulerNodeCollection;
 using static GameData.Core.Collections.DaySceneUtility.Collections.Product;
 using static GameData.Core.Collections.Sellable;
 using static GameData.Profile.SchedulerNode;
@@ -90,28 +91,37 @@ public class SpellCardConfig
     public SpellEx.Type spellCardType { get; set; }
 
     public SpellConfig positiveSpell { get; set; }
-    public BuffConfig positiveBuff { get; set; }
+    public BuffConfig positiveBuff { get; set; } // 旧版内嵌配置
+    public string positiveBuffKey { get; set; }
 
     public SpellConfig negativeSpell { get; set; }
-    public BuffConfig negativeBuff { get; set; }
+    public BuffConfig negativeBuff { get; set; } // 旧版内嵌配置
+    public string negativeBuffKey { get; set; }
 }
 
 public class SpellConfig
 {
     public string name { get; set; }
     public string description { get; set; }
+    public int pid { get; set; }
     public string spritePath { get; set; }
+    public int overrideSpell { get; set; } = -1;
     public List<int> overrideSpells { get; set; }  // special guest ids
+    public List<int> OverrideIds() => overrideSpells ?? (overrideSpell >= 0 ? [overrideSpell] : []);
     public List<MissionRewardConfig> rewards { get; set; }
 }
 
 public class BuffConfig
 {
+    public string key { get; set; }
+    public string type { get; set; }
+    public string icon { get; set; }
     public int id { get; set; } // should be greater or equal to 10000
     public string name { get; set; }
     public string description { get; set; }  // 可以使用 $a 来替换剩余次数或者剩余时间
     public string spritePath { get; set; }
     public NightScene.EventUtility.EventManager.BuffType spriteFallback { get; set; } = NightScene.EventUtility.EventManager.BuffType.Null;
+    public string PackageRoot { get; set; }
 }
 
 public class SpawnConfig
@@ -186,6 +196,11 @@ public class ResourceConfig
     public PackInfoConfig packInfo { get; set; }
     public List<CharacterConfig> characters { get; set; }
     public List<DialogPackageConfig> dialogPackages { get; set; }
+    public List<ItemConfig> items { get; set; }
+    public List<GiftConfig> gifts { get; set; }
+    public List<StandaloneSpellConfig> spells { get; set; }
+    public List<AssetBundleConfig> assetBundles { get; set; }
+    public List<BuffConfig> buffs { get; set; }
     public List<IngredientConfig> ingredients { get; set; }
     public List<RecipeConfig> recipes { get; set; }
     public List<FoodConfig> foods { get; set; }
@@ -194,21 +209,6 @@ public class ResourceConfig
     public List<MissionNodeConfig> missionNodes { get; set; }
     public List<EventNodeConfig> eventNodes { get; set; }
     public List<MerchantConfig> merchants { get; set; }
-}
-
-public class DialogConfig
-{
-    public int characterId { get; set; }
-    public Common.DialogUtility.SpeakerIdentity.Identity characterType { get; set; }
-    public int pid { get; set; }
-    public Common.DialogUtility.Position position { get; set; }
-    public string text { get; set; }
-}
-
-public class DialogPackageConfig
-{
-    public string name { get; set; }
-    public List<DialogConfig> dialogList { get; set; }
 }
 
 public class IngredientConfig
@@ -269,6 +269,10 @@ public class MissionNodeConfig
     public string description { get; set; }
     public string label { get; set; }
     public string debugLabel { get; set; }
+    public bool isTimedMission { get; set; }
+    public MissionNode.MissionFailedAction missionFailedAction { get; set; } = MissionNode.MissionFailedAction.None;
+    public TriggerConfig missionTimeLimit { get; set; }
+    public EventDataConfig missionFailedEvent { get; set; }
     public SchedulerNode.SchedulerType missionType { get; set; }
     public string sender { get; set; }
     public string reciever { get; set; } // ignore typo
@@ -282,6 +286,7 @@ public class MissionNodeConfig
 
 public class MissionRewardConfig
 {
+    public int id { get; set; }
     public Reward.RewardType rewardType { get; set; }
     public string rewardId { get; set; }
     public Reward.ObjectType? objectType { get; set; }
@@ -290,6 +295,8 @@ public class MissionRewardConfig
 
 public class MissionFinishConditionConfig
 {
+    public int tag { get; set; }
+    public int[] tags { get; set; }
     public ConditionType conditionType { get; set; }
     public int? amount { get; set; }
     public SellableType? sellableType { get; set; }
@@ -310,8 +317,16 @@ public class EventNodeConfig
     public List<string> postEvents { get; set; }
 }
 
+public class DayConfig
+{
+    public SchedulerNode.Day.DayType dayType { get; set; }
+    public SchedulerNode.Day.CalculateType dayCalcType { get; set; }
+    public int day { get; set; }
+}
+
 public class TriggerConfig
 {
+    public DayConfig time { get; set; }
     public TriggerType triggerType { get; set; }
     public string triggerId { get; set; }
 }

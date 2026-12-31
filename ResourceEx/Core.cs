@@ -8,6 +8,7 @@ using UnityEngine;
 using System.Linq;
 using MystiaExpansion.AssetManagement;
 using MystiaExpansion.Models;
+using MystiaExpansion.ResourceEx.Registries;
 namespace MystiaExpansion;
 
 
@@ -22,9 +23,8 @@ public static partial class ResourceExManager
 
     private static Dictionary<(int id, string type), CharacterConfig> _characterConfigs = new Dictionary<(int id, string type), CharacterConfig>();
     private static Dictionary<string, CharacterSpriteSetCompact> _characterSpriteSets = new Dictionary<string, CharacterSpriteSetCompact>();
-    private static Dictionary<string, CustomDialogList> _dialogPackageConfigs = new Dictionary<string, CustomDialogList>();
-    private static Dictionary<string, DialogPackage> _builtDialogPackages = new Dictionary<string, DialogPackage>();
     private static Dictionary<string, Merchant> _builtMerchants = new Dictionary<string, Merchant>();
+    private static Dictionary<string, BuffConfig> _buffConfigs = new Dictionary<string, BuffConfig>();
 
     private static Dictionary<int, IngredientConfig> IngredientConfigs = new Dictionary<int, IngredientConfig>();
     private static Dictionary<int, FoodConfig> FoodConfigs = new Dictionary<int, FoodConfig>();
@@ -36,6 +36,8 @@ public static partial class ResourceExManager
     private static Dictionary<int, ClothConfig> ClothConfigs = new Dictionary<int, ClothConfig>();
 
     // Public ID set accessors for DLCManager rEx integration
+    public static HashSet<string> LoadedPackages { get; } = [];
+    public static int[] LoadedClothes => ClothConfigs.Keys.OrderBy(id => id).ToArray();
     public static HashSet<int> LoadedRecipeIds => [.. RecipeConfigs.Keys];
     public static HashSet<int> LoadedFoodIds => [.. FoodConfigs.Keys];
     public static HashSet<int> LoadedBeverageIds => [.. BeverageConfigs.Keys];
@@ -58,17 +60,23 @@ public static partial class ResourceExManager
 
     public static void OnDataBaseCoreInitialized()
     {
+        AssetBundleRegistry.LoadAll();
+        SpellRegistry.InitializeAll();
         RegisterAllSpawnConfigs();
         RegisterAllIngredients();
         RegisterAllBeverages();
         RegisterAllRecipes();
         RegisterAllFoods();
         RegisterAllClothItems();
+        ItemRegistry.RegisterAllItems();
         RegisterAllClothProfiles();
     }
+    public static void OnDataBaseNightInitialized() => SpellRegistry.RegisterAllInstances();
+
     public static void OnDataBaseDayInitialized()
     {
         RegisterAllDialogPackages();
+        GiftRegistry.ValidateAllGifts();
 
         RegisterNPCs();
         // RegisterAllSpawnMarkers(); // DO NOT DELETE
@@ -76,6 +84,10 @@ public static partial class ResourceExManager
     }
     public static void OnDataBaseLanguageInitialized()
     {
+        RegisterAllBuffs();
+        BuffRegistry.RegisterAllBuffLanguages();
+        ItemRegistry.RegisterAllItemLanguages();
+        SpellRegistry.RegisterAllLanguages();
         RegisterAllFoodRequests();
         RegisterAllBevRequests();
         RegisterSpecialPortraits();
@@ -95,6 +107,7 @@ public static partial class ResourceExManager
         RegisterAllMissionNodes(); // 依赖 Dialog
         RegisterAllEventNodes(); // 依赖 Dialog
 
+        SpellRegistry.RegisterAllCharacterHasSpell();
         RegisterAllClothPixelSprites(); // 依赖 DataBaseCharacter
     }
 
@@ -155,29 +168,62 @@ public static partial class ResourceExManager
 
         // Register asset package to provider
         _assetProvider.RegisterPackage(package.AssetPackage);
+        RexAssetRegistry.Bind(package);
+        ItemRegistry.Merge(config, packageName);
+        GiftRegistry.Merge(package);
+        SpellRegistry.Merge(config, packageName);
+        BuffRegistry.Merge(config, packageName);
+        AssetBundleRegistry.Merge(config, packageName);
+        if (!string.IsNullOrWhiteSpace(config?.packInfo?.label))
+            LoadedPackages.Add($"{config.packInfo.label}@{config.packInfo.version}");
 
         if (config?.characters != null)
         {
             foreach (var charConfig in config.characters)
             {
                 charConfig.PackageRoot = packageRoot;
+                var card = charConfig.spellCard;
+                if (card != null)
+                {
+                    string LegacyKey(BuffConfig buff)
+                    {
+                        if (buff == null) return null;
+                        var key = string.IsNullOrWhiteSpace(buff.key) ? buff.type : buff.key;
+                        if (string.IsNullOrWhiteSpace(key) && buff.id >= 10000) key = $"custom_{buff.id}";
+                        if (string.IsNullOrWhiteSpace(key)) return null;
+                        buff.PackageRoot = packageRoot;
+                        buff.key = key;
+                        _buffConfigs.TryAdd(key, buff);
+                        return key;
+                    }
+                    card.positiveBuffKey ??= LegacyKey(card.positiveBuff);
+                    card.negativeBuffKey ??= LegacyKey(card.negativeBuff);
+                }
                 _characterConfigs[(charConfig.id, charConfig.type)] = charConfig;
                 Log.LogInfo($"[{packageName}] Loaded config for character {charConfig.name} ({charConfig.id}, {charConfig.type})");
             }
         }
 
-        if (config?.dialogPackages != null)
+        DialogRegistry.Merge(config, packageName);
+
+        if (config?.buffs != null)
         {
-            foreach (var pkgConfig in config.dialogPackages)
+            foreach (var buffConfig in config.buffs)
             {
-                var dialogList = new CustomDialogList();
-                dialogList.packageName = pkgConfig.name;
-                foreach (var d in pkgConfig.dialogList)
+                if (buffConfig?.id >= 10000 && !string.IsNullOrWhiteSpace(buffConfig.icon)) continue;
+                if (buffConfig != null && buffConfig.id >= 10000)
                 {
-                    dialogList.AddDialog(d.characterId, d.characterType, d.pid, d.position, d.text);
+                    if (string.IsNullOrWhiteSpace(buffConfig.key)) buffConfig.key = $"custom_{buffConfig.id}";
+                    if (string.IsNullOrWhiteSpace(buffConfig.spritePath)) buffConfig.spritePath = buffConfig.icon;
                 }
-                _dialogPackageConfigs[pkgConfig.name] = dialogList;
-                Log.LogInfo($"[{packageName}] Loaded dialog package: {pkgConfig.name}");
+                if (string.IsNullOrWhiteSpace(buffConfig?.key))
+                {
+                    Log.Warning($"[{packageName}] Skipping buff without a key");
+                    continue;
+                }
+                buffConfig.PackageRoot = packageRoot;
+                _buffConfigs[buffConfig.key] = buffConfig;
+                Log.LogInfo($"[{packageName}] Loaded config for buff {buffConfig.name} ({buffConfig.key})");
             }
         }
 
@@ -257,5 +303,23 @@ public static partial class ResourceExManager
                 Log.LogInfo($"[{packageName}] Loaded config for cloth {clothConfig.name} ({clothConfig.id})");
             }
         }
+    }
+
+    private static void RegisterAllBuffs()
+    {
+        Log.Info("Registering all buffs from ResourceEx...");
+        foreach (var buffConfig in _buffConfigs.Values)
+        {
+            buffConfig.ToExtendedBuff(buffConfig.PackageRoot)?.Register();
+        }
+    }
+
+    public static BuffConfig GetBuffConfig(string key)
+    {
+        if (_buffConfigs.TryGetValue(key, out var config))
+        {
+            return config;
+        }
+        return null;
     }
 }

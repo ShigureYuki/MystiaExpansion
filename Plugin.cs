@@ -6,6 +6,7 @@ using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
 using Il2CppInterop.Runtime.Injection;
 using SgrYuki;
+using NightScene.GuestManagementUtility;
 using UnityEngine.SceneManagement;
 
 namespace MystiaExpansion;
@@ -16,6 +17,14 @@ public class Plugin : BasePlugin
 {
     public static Plugin Instance;
     public static PluginInfo SgrMystiaInfo;
+    private static object SgrProperty(string name) => SgrMystiaInfo?.Instance?.GetType()
+        .GetProperty(name)?.GetValue(SgrMystiaInfo.Instance);
+    internal static bool IsRemoteSimulation => SgrProperty("IsRemoteSimulation") is true;
+    internal static Func<GuestGroupController, bool> CanAutoServeBeverage;
+    internal static Action<GuestGroupController> ConfirmAutoBeverage;
+    internal static int ServeDesk => SgrProperty("ServeDesk") is int desk ? desk : -1;
+    internal static NightScene.UI.CookingUtility.WorkSceneStoragePannel StoragePanel =>
+        SgrProperty("StoragePanel") as NightScene.UI.CookingUtility.WorkSceneStoragePannel;
     public Action<Scene, LoadSceneMode> LoadAction;
 
     public static ConfigEntry<bool> ConfigDebug;
@@ -25,6 +34,10 @@ public class Plugin : BasePlugin
 
     public static Type[] ToBePatched = [
         // SceneManager Patches
+        typeof(Patch.DataBaseNightPatch),
+        typeof(Patch.RunTimeStoragePatch),
+        typeof(Patch.TrackedMissionDataPatch),
+        typeof(Patch.DaySceneUIManagerPatch),
         typeof(MainSceneManagerPatch),
         typeof(DaySceneManagerPatch),
         typeof(UniversalGameManagerPatch),
@@ -139,6 +152,10 @@ public class Plugin : BasePlugin
             return;
         }
         var type = instance.GetType();
+        CanAutoServeBeverage = type.GetMethod(nameof(CanAutoServeBeverage))
+            ?.CreateDelegate<Func<GuestGroupController, bool>>(instance);
+        ConfirmAutoBeverage = type.GetMethod(nameof(ConfirmAutoBeverage))
+            ?.CreateDelegate<Action<GuestGroupController>>(instance);
         MethodInfo initializeMethod = type.GetProperty("IsDLCInitialized", BindingFlags.Public | BindingFlags.Instance)?.GetGetMethod();
         if (initializeMethod?.Invoke(instance, null) is null)
         {
@@ -149,37 +166,30 @@ public class Plugin : BasePlugin
         execute: () =>
         {
             Instance.Log.LogMessage("SgrMystia DLC Initialized, starting integration...");
-            var addRecipeMethod = type.GetMethod("AddDLCRecipe", BindingFlags.Public | BindingFlags.Instance);
-            foreach (var id in ResourceExManager.LoadedRecipeIds)
+            void Register<T>(string methodName, System.Collections.Generic.IEnumerable<T> ids)
             {
-                addRecipeMethod?.Invoke(instance, [id]);
-                Instance.Log.LogInfo($"Added recipe {id} to SgrMystia.DLCManager");
+                var method = type.GetMethod(methodName, BindingFlags.Public | BindingFlags.Instance, [typeof(T)]);
+                if (method == null)
+                {
+                    Instance.Log.LogWarning($"SgrMystia does not support {methodName}");
+                    return;
+                }
+                int count = 0;
+                foreach (var id in ids)
+                {
+                    method.Invoke(instance, [id]);
+                    count++;
+                }
+                Instance.Log.LogInfo($"SgrMystia {methodName}: {count}");
             }
-            // foreach (var id in ResourceExManager.LoadedIngredientIds)
-            // {
-            //     type.GetMethod("AddDLCIngredient", BindingFlags.Public | BindingFlags.Instance)?.Invoke(instance, new object[] { id });
-            //     Instance.Log.LogInfo($"Added ingredient {id} to SgrMystia.DLCManager");
-            // }
-            var addFoodMethod = type.GetMethod("AddDLCFoods", BindingFlags.Public | BindingFlags.Instance);
-            foreach (var id in ResourceExManager.LoadedFoodIds)
-            {
-                addFoodMethod?.Invoke(instance, [id]);
-                Instance.Log.LogInfo($"Added food {id} to SgrMystia.DLCManager");
-            }
-
-            var addBeverageMethod = type.GetMethod("AddDLCBeverages", BindingFlags.Public | BindingFlags.Instance);
-            foreach (var id in ResourceExManager.LoadedBeverageIds)
-            {
-                addBeverageMethod?.Invoke(instance, [id]);
-                Instance.Log.LogInfo($"Added beverage {id} to SgrMystia.DLCManager");
-            }
-
-            var addSpecialGuestMethod = type.GetMethod("AddDLCSpecialGuests", BindingFlags.Public | BindingFlags.Instance);
-            foreach (var id in ResourceExManager.LoadedSpecialGuestIds)
-            {
-                addSpecialGuestMethod?.Invoke(instance, [id]);
-                Instance.Log.LogInfo($"Added special guest {id} to SgrMystia.DLCManager");
-            }
+            Register("AddDLCItem", ResourceEx.Registries.ItemRegistry.Ids);
+            Register("AddDLCRecipe", ResourceExManager.LoadedRecipeIds);
+            Register("AddDLCIngredient", ResourceExManager.LoadedIngredientIds);
+            Register("AddDLCFoods", ResourceExManager.LoadedFoodIds);
+            Register("AddDLCBeverages", ResourceExManager.LoadedBeverageIds);
+            Register("AddDLCSpecialGuests", ResourceExManager.LoadedSpecialGuestIds);
+            Register("AddContentPackage", ResourceExManager.LoadedPackages);
+            type.GetMethod("SetClothingIds", [typeof(int[])])?.Invoke(instance, [ResourceExManager.LoadedClothes]);
         });
     }
     class BootstrapPatch

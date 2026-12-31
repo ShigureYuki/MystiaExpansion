@@ -33,6 +33,14 @@ public static partial class ResourceExManager
             return;
         }
 
+        // A blank prerequisite means that this bond level has no event.
+        if (string.IsNullOrWhiteSpace(prerequisiteEvent)) return;
+        if (!DataBaseScheduler.allNodes.ContainsKey(prerequisiteEvent))
+        {
+            Log.Warning($"Unknown bond event {prerequisiteEvent} for character {config.id}, skipped");
+            return;
+        }
+
         if (RunTimeScheduler.scheduledEvents == null || !RunTimeScheduler.scheduledEvents.ContainsKey(-1))
         {
             Log.Error("RunTimeScheduler.scheduledEvents is null!");

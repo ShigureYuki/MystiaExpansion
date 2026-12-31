@@ -8,7 +8,29 @@ namespace MystiaExpansion;
 [AutoLog]
 public static partial class Dialog
 {
-    public static DialogPackage ExampleDialog { get; private set; }
+    // 夜间切图会卸载白天的 DialogPackage。只保留语言引用，不持有整个场景资源。
+    private static GameData.MultiLanguageTextMesh.MultiLanguageAssetReference _context;
+
+    internal static bool EnsureContext(DialogPackage package)
+    {
+        if (package.dialogContext != null)
+        {
+            if (package.name == "OnTransitionToNight") _context = package.dialogContext;
+            return true;
+        }
+        if (_context == null)
+        {
+            foreach (var source in UnityEngine.Resources.FindObjectsOfTypeAll<DialogPackage>())
+            {
+                if (source.dialogContext?.Current == null) continue;
+                _context = source.dialogContext;
+                if (source.name == "OnTransitionToNight") break;
+            }
+        }
+        if (_context == null) return false;
+        package.dialogContext = _context;
+        return true;
+    }
 
     // TODO: support other Dialog MetaAction
     public static DialogPackage BuildDialogPackage(CustomDialogList dialogList)
@@ -81,25 +103,6 @@ public static partial class Dialog
             overrideReplaceTextCallback: overrideReplaceTextCallback,
             previousPanelVisualMode: 0
         );
-    }
-
-    public static void DumpExampleDialog()
-    {
-        Utils.FindAndProcessResources<DialogPackage>(dialogPackage =>
-        {
-            var packageName = dialogPackage.name;
-            if (packageName == "OnTransitionToNight")
-            {
-                ExampleDialog = dialogPackage;
-                Log.LogInfo($"Stored ExampleDialog(OnTransitionToNight) package.");
-            }
-            Log.LogDebug($"id={dialogPackage.name}, package={packageName}");
-        });
-
-        if (ExampleDialog == null)
-        {
-            Log.LogWarning($"ExampleDialog(OnTransitionToNight) package not found among loaded assets.");
-        }
     }
 
     public static void ShowReadyDialog(bool isReady, System.Action onFinishCallback = null)
@@ -217,15 +220,7 @@ public static partial class Dialog
 
     public static void ShowResourceExPackage(string packageName, System.Action onFinishCallback = null)
     {
-        var dialogList = ResourceExManager.GetDialogPackage(packageName);
-        if (dialogList != null)
-        {
-            BuildAndShow(dialogList, onFinishCallback);
-        }
-        else
-        {
-            Log.LogWarning($"Dialog package {packageName} not found in ResourceExManager.");
-        }
+        ResourceEx.Registries.DialogRegistry.ShowResourceExPackage(packageName, onFinishCallback);
     }
 
 };
