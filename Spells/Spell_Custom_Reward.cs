@@ -48,7 +48,7 @@ public partial class Spell_Custom_Reward : SpellBase, ISpellEx
     public static void Register(Models.CharacterConfig characterConfig)
     {
         var provider = Spell_Custom_Reward_Provider.RegisterStatic(characterConfig);
-        var instance = provider.SpellAsset.Asset as Spell_Custom_Reward;
+        var instance = provider.SpellInstance;
         instance.SpellOwner = characterConfig.name;
         instance.Provider = provider;
         instance.OnNegativeBuffRewards = characterConfig.spellCard.negativeSpell.rewards?.Select(r => r.ToReward()).ToList();

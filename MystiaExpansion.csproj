@@ -5,7 +5,7 @@
     <LangVersion>14</LangVersion>
     <AssemblyName>MystiaExpansion</AssemblyName>
     <Product>MystiaExpansion</Product>
-    <Version>1.1.0-rc.1</Version>
+    <Version>1.1.0-rc.2</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RestoreAdditionalProjectSources>
       https://api.nuget.org/v3/index.json;
@@ -29,25 +29,6 @@
     <Move SourceFiles="$(TargetPath)" DestinationFiles="$(RenamedAssemblyPath)$(TargetExt)" />
     <Message Text="Renamed $(TargetPath) to $(RenamedAssemblyPath)$(TargetExt)" Importance="High" />
   </Target>
-
-  <Target Name="CopyToExtraOutputPaths" Condition="'$(DeployToGame)' != 'false'" AfterTargets="Build" DependsOnTargets="RenameBuildOutput">
-    <ItemGroup>
-      <ExtraOutputPaths Include="D:\Touhou Mystia Izakaya v4.3.0\BepInEx\plugins" />
-    </ItemGroup>
-    <Copy SourceFiles="$(RenamedAssemblyPath)$(TargetExt)" DestinationFolder="@(ExtraOutputPaths)" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="$(TargetDir)$(AssemblyName).pdb" DestinationFolder="@(ExtraOutputPaths)" SkipUnchangedFiles="true" />
-    <Message Text="Copied $(RenamedAssemblyPath)$(TargetExt) to @(ExtraOutputPaths)" Importance="High" />
-  </Target>
-
-  <ItemGroup>
-    <None Include="Patches\Native\Runtime\MinHook.x64.dll">
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Include="Patches\Native\Runtime\MinHook.x64.dll" />
-  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="LogGenerator\LogGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />

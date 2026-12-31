@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using BepInEx;
 using GameData.Core.Collections.NightSceneUtility;
 using GameData.CoreLanguage.Collections;
+using Common;
+using DEYU.AssetHandleUtility;
 using SgrYuki.Utils;
 using UnityEngine;
 
@@ -20,9 +22,7 @@ public partial class SpellExProvider<T> where T : SpellBase, ISpellEx
     public Sprite PositiveSpellPortrayal;
     public Sprite NegativeSpellPortrayal;
 
-    public ShigureIAssetHandleHelper<SpellBase> SpellAsset;
-    private ShigureIAssetHandleHelper<Sprite> PositiveSpellPortrayalAsset;
-    private ShigureIAssetHandleHelper<Sprite> NegativeSpellPortrayalAsset;
+    public T SpellInstance { get; private set; }
 
     private SpellExProvider(Models.CharacterConfig charConfig)
     {
@@ -60,8 +60,8 @@ public partial class SpellExProvider<T> where T : SpellBase, ISpellEx
 
     private void RegisterSpell()
     {
-        SpellAsset = SpellExAssetHelper.CreateSpellAssetHandle<T>();
-        DataBaseNight.SpecialGuestSpell[GuestId] = SpellAsset;
+        SpellInstance = ScriptableObject.CreateInstance<T>();
+        DataBaseNight.SpecialGuestSpell[GuestId] = new SceneDirector.RuntimeHandle<SpellBase>(SpellInstance).Cast<IAssetHandle<SpellBase>>();
 
         GameData.Core.Collections.CharacterUtility.DataBaseCharacter.CharacterHasSpell[GuestId] = true;
         Log.Info($"registered spell for {GuestId}");
@@ -74,18 +74,15 @@ public partial class SpellExProvider<T> where T : SpellBase, ISpellEx
 
     private void RegisterSpellPortrayal()
     {
-        PositiveSpellPortrayalAsset = ShigureIAssetHandleHelper<Sprite>.CreateAssetHandle(PositiveSpellPortrayal);
-        NegativeSpellPortrayalAsset = ShigureIAssetHandleHelper<Sprite>.CreateAssetHandle(NegativeSpellPortrayal);
-
-        Il2CppSystem.ValueTuple<DEYU.AssetHandleUtility.IAssetHandle<Sprite>, DEYU.AssetHandleUtility.IAssetHandle<Sprite>> mySprites = new(PositiveSpellPortrayalAsset, NegativeSpellPortrayalAsset);
-        DataBaseNight.SpecialGuestSpellPortrayal.AddOrUpdateItem(GuestId, mySprites);
+        var portraits = new Il2CppSystem.ValueTuple<IAssetHandle<Sprite>, IAssetHandle<Sprite>>(
+            new SceneDirector.RuntimeHandle<Sprite>(PositiveSpellPortrayal).Cast<IAssetHandle<Sprite>>(),
+            new SceneDirector.RuntimeHandle<Sprite>(NegativeSpellPortrayal).Cast<IAssetHandle<Sprite>>());
+        DataBaseNight.SpecialGuestSpellPortrayal.SetBoxedValue(GuestId, portraits);
     }
 
     public void UnRegisterAssetHandle()
     {
-        SpellAsset?.InvalidateAsset();
-        PositiveSpellPortrayalAsset?.InvalidateAsset();
-        NegativeSpellPortrayalAsset?.InvalidateAsset();
+        SpellInstance = null;
         Registered = false;
     }
 }

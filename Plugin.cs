@@ -123,7 +123,6 @@ public class Plugin : BasePlugin
                 Log.LogInfo($"Applied {patch.Name}");
             }
 
-            NativeDllExtractor.Extract("MystiaExpansion.Patches.Native.Runtime.MinHook.x64.dll", MinHook.DLLFilename);
             ResourceExManager.Initialize();
         }
         catch (Exception ex)

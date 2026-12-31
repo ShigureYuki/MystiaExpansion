@@ -59,7 +59,7 @@ public partial class Spell_Custom : SpellBase, ISpellEx
     public static void Register(Models.CharacterConfig characterConfig)
     {
         var provider = Spell_Custom_Provider.RegisterStatic(characterConfig);
-        var instance = provider.SpellAsset.Asset as Spell_Custom;
+        var instance = provider.SpellInstance;
         instance.SpellOwner = characterConfig.name;
         instance.Provider = provider;
         instance.OnNegativeBuffOverride = Resolve(characterConfig.spellCard.negativeSpell);
