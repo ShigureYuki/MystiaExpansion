@@ -5,7 +5,7 @@
     <LangVersion>14</LangVersion>
     <AssemblyName>MystiaExpansion</AssemblyName>
     <Product>MystiaExpansion</Product>
-    <Version>1.0.0</Version>
+    <Version>1.1.0-rc.1</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RestoreAdditionalProjectSources>
       https://api.nuget.org/v3/index.json;
@@ -17,7 +17,7 @@
     <OutputPath Condition="'$(DeployToGame)' != 'false'">$(GamePath)\BepInEx\plugins</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
-    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
   </PropertyGroup>
 
@@ -104,6 +104,7 @@
       <HintPath>$(GamePath)\BepInEx\interop\Assembly-CSharp-firstpass.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="SemanticVersioning" HintPath="$(GamePath)/BepInEx/core/SemanticVersioning.dll" Private="false" />
     <Reference Include="BepInEx.Core">
       <HintPath>$(GamePath)\BepInEx\core\BepInEx.Core.dll</HintPath>
       <Private>False</Private>

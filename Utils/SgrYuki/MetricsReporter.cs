@@ -262,11 +262,12 @@ public static partial class MetricsReporter
 
                     Log.Message($"当前 Mod 版本为 {currentVer}，最新版为 {latestVer}");
 
-                    if (string.IsNullOrEmpty(latestVer))
+                    if (!SemanticVersioning.Version.TryParse(latestVer, out var published)
+                        || !SemanticVersioning.Version.TryParse(currentVer, out var local))
                     {
                         Notify.ShowExternOnMainThread(TextId.ModVersionUnavailable.Get(currentVer, MyPluginInfo.PLUGIN_NAME));
                     }
-                    else if (currentVer.Equals(latestVer, StringComparison.Ordinal))
+                    else if (published <= local)
                     {
                         Notify.ShowExternOnMainThread(TextId.ModVersionLatest.Get(currentVer, MyPluginInfo.PLUGIN_NAME));
                     }
